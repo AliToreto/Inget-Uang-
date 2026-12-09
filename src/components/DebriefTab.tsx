@@ -89,12 +89,12 @@ export const DebriefTab: React.FC<DebriefTabProps> = ({
   };
 
   return (
-    <div className="space-y-4 pb-28">
-      {/* Executive Debrief Card */}
+    <div className="space-y-4 pb-28 lg:pb-8 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0 lg:items-start">
+      {/* Executive Debrief Card (Full Width di PC) */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`rounded-3xl border-2 border-slate-900 p-5 shadow-[4px_4px_0px_#0f172a] ${theme.badgeBg} text-slate-900`}
+        className={`lg:col-span-2 rounded-3xl border-2 border-slate-900 p-5 shadow-[4px_4px_0px_#0f172a] ${theme.badgeBg} text-slate-900`}
       >
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-extrabold uppercase bg-slate-900 text-white px-2.5 py-1 rounded-full inline-flex items-center gap-1">
@@ -109,7 +109,7 @@ export const DebriefTab: React.FC<DebriefTabProps> = ({
             : `Runway Uang Saku: ${studentEval?.estimatedRunwayDays} Hari`}
         </h2>
 
-        <div className="grid grid-cols-2 gap-2.5 mt-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mt-3">
           <div className="bg-white/85 rounded-2xl p-3 border border-slate-900">
             <div className="text-[11px] font-bold text-slate-600">Total Transaksi</div>
             <div className="text-base font-extrabold">{profile.transactions.length}x</div>
@@ -323,7 +323,7 @@ export const DebriefTab: React.FC<DebriefTabProps> = ({
         {securityMsg && <p className="text-xs font-bold text-emerald-600">{securityMsg}</p>}
       </motion.div>
 
-      {/* Ekspor & Keluar Akun (Bersih tanpa Backup/Restore JSON) */}
+      {/* Ekspor & Keluar Akun */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}

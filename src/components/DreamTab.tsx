@@ -67,9 +67,9 @@ export const DreamTab: React.FC<DreamTabProps> = ({
   };
 
   return (
-    <div className="space-y-4 pb-28">
-      {/* Bagian Target Impian */}
-      <div className={`rounded-3xl border-2 p-4 shadow-[3px_3px_0px_#0f172a] ${cardBg} space-y-3`}>
+    <div className="space-y-4 pb-28 lg:pb-8 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0 lg:items-start">
+      {/* Kolom Kiri: Target Impian */}
+      <div className={`rounded-3xl border-2 p-4 lg:p-5 shadow-[3px_3px_0px_#0f172a] ${cardBg} space-y-3`}>
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-extrabold flex items-center gap-1.5">
             <Target className="w-4 h-4 text-emerald-500" /> Target Impian
@@ -175,7 +175,6 @@ export const DreamTab: React.FC<DreamTabProps> = ({
                     </span>
                   </div>
 
-                  {/* Animated Progress Bar */}
                   <div className="h-3 w-full rounded-full bg-white dark:bg-slate-950 border-2 border-slate-900 overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
@@ -223,8 +222,8 @@ export const DreamTab: React.FC<DreamTabProps> = ({
         )}
       </div>
 
-      {/* Bagian Catatan Hutang & Piutang */}
-      <div className={`rounded-3xl border-2 p-4 shadow-[3px_3px_0px_#0f172a] ${cardBg} space-y-3`}>
+      {/* Kolom Kanan: Catatan Hutang & Piutang */}
+      <div className={`rounded-3xl border-2 p-4 lg:p-5 shadow-[3px_3px_0px_#0f172a] ${cardBg} space-y-3`}>
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-extrabold flex items-center gap-1.5">
             <HandCoins className="w-4 h-4 text-amber-500" /> Catatan Talangan & Piutang

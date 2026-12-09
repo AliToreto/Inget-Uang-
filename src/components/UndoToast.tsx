@@ -19,7 +19,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({ toast, onUndo, onDismiss }
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 30, scale: 0.95 }}
           transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-          className="fixed bottom-20 left-0 right-0 z-40 px-4 pointer-events-none"
+          className="fixed bottom-20 lg:bottom-6 left-0 lg:left-64 right-0 z-40 px-4 pointer-events-none"
         >
           <div className="max-w-md mx-auto pointer-events-auto bg-slate-900 text-white border-2 border-slate-900 rounded-2xl p-3 shadow-[4px_4px_0px_#facc15] overflow-hidden">
             <div className="flex items-center justify-between gap-2">

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
-import { Award, Check, Compass, Copy, KeyRound, Plus, Radar, Target } from 'lucide-react';
+import { Award, Check, Compass, Copy, KeyRound, LogOut, Plus, Radar, Target } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertModal } from './components/AlertModal';
 import { AuditTab } from './components/AuditTab';
@@ -79,7 +79,6 @@ export default function App() {
     };
   }, []);
 
-  // Hentikan scroll background saat modal terbuka agar nyaman di HP
   const hasOpenModal =
     showInputModal || showMenuEditor || alertState.visible || Boolean(newAccountCodeModal);
 
@@ -91,12 +90,10 @@ export default function App() {
     }
   }, [hasOpenModal]);
 
-  // Smooth scroll kembali ke atas saat pindah tab atau ganti akun
   useEffect(() => {
     lenisRef.current?.scrollTo(0, { immediate: false });
   }, [activeTab, profile?.id]);
 
-  // Countdown bar BATAL 7 detik
   useEffect(() => {
     if (!undoToast.visible) return;
     if (undoToast.secondsLeft <= 0) {
@@ -261,97 +258,193 @@ export default function App() {
     setAlertState((prev) => ({ ...prev, visible: false }));
   };
 
-  const navItems: { id: TabId; label: string; icon: React.ReactNode }[] = [
-    { id: 'cockpit', label: 'Kokpit', icon: <Compass className="w-4 h-4" /> },
-    { id: 'audit', label: 'Audit', icon: <Radar className="w-4 h-4" /> },
-    { id: 'dream', label: 'Impian', icon: <Target className="w-4 h-4" /> },
-    { id: 'debrief', label: 'Debrief', icon: <Award className="w-4 h-4" /> }
+  const navItems: { id: TabId; label: string; title: string; icon: React.ReactNode }[] = [
+    { id: 'cockpit', label: 'Kokpit', title: 'Kokpit Keuangan', icon: <Compass className="w-4 h-4" /> },
+    { id: 'audit', label: 'Audit', title: 'Audit Pengeluaran', icon: <Radar className="w-4 h-4" /> },
+    { id: 'dream', label: 'Impian', title: 'Target Impian & Catatan', icon: <Target className="w-4 h-4" /> },
+    { id: 'debrief', label: 'Debrief', title: 'Debrief & Pengaturan', icon: <Award className="w-4 h-4" /> }
   ];
+
+  const activeNavMeta = navItems.find((n) => n.id === activeTab) || navItems[0];
 
   return (
     <div className={profile.darkMode ? 'dark' : ''}>
       <div className="min-h-screen bg-[#FFFDF7] dark:bg-slate-950 text-slate-900 dark:text-white transition-colors">
-        <div className="max-w-md mx-auto px-4 pt-4">
-          {/* Header Top */}
-          <motion.header
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-between mb-4"
-          >
+        {/* === SIDEBAR KHUSUS DESKTOP / PC (>= 1024px) === */}
+        <aside className="hidden lg:flex lg:flex-col lg:justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 bg-white dark:bg-slate-900 border-r-2 border-slate-900 dark:border-slate-800 p-5 z-30">
+          <div className="space-y-6">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-extrabold tracking-tight">Inget Uang!!</h1>
+                <h1 className="text-2xl font-extrabold tracking-tight">Inget Uang!!</h1>
+              </div>
+              <div className="flex items-center gap-2 mt-1.5">
                 <span
-                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900 ${theme.accentSoft}`}
+                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900 text-slate-900 ${theme.accentSoft}`}
                 >
                   {profile.role === 'worker' ? 'PEKERJA' : 'PELAJAR'}
                 </span>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 truncate">
+                  {profile.name}
+                </span>
               </div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Halo, {profile.name}
-              </p>
             </div>
 
+            {/* Tombol Utama Catat Cepat di Sidebar */}
             <motion.button
-              whileTap={{ scale: 0.94, x: 1, y: 1 }}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.96, x: 2, y: 2 }}
               type="button"
-              onClick={store.logoutProfile}
-              className="text-xs font-extrabold px-3 py-1.5 rounded-xl border-2 border-slate-900 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-[2px_2px_0px_#0f172a]"
+              onClick={() => setShowInputModal(true)}
+              className={`w-full py-3 px-4 rounded-2xl border-2 border-slate-900 ${theme.primaryBg} text-slate-900 font-extrabold text-sm shadow-[3px_3px_0px_#0f172a] flex items-center justify-center gap-2`}
             >
-              Ganti Akun
+              <Plus className="w-5 h-5 stroke-[2.75]" /> Catat Transaksi
             </motion.button>
-          </motion.header>
 
-          {/* Konten Tab Aktif dengan Transisi Halus */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 12 }}
+            {/* Navigasi Vertikal Desktop */}
+            <div className="space-y-1.5">
+              {navItems.map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className="relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-extrabold text-left"
+                  >
+                    {isActive && (
+                      <motion.div
+                        layoutId="desktop-nav-pill"
+                        transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                        className="absolute inset-0 bg-yellow-300 rounded-2xl border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a]"
+                      />
+                    )}
+                    <span
+                      className={`relative z-10 flex items-center gap-3 ${
+                        isActive ? 'text-slate-900' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <motion.button
+            whileTap={{ scale: 0.96 }}
+            type="button"
+            onClick={store.logoutProfile}
+            className="w-full py-2.5 px-4 rounded-2xl border-2 border-slate-900 bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-slate-900 dark:text-white font-extrabold text-xs flex items-center justify-center gap-2"
+          >
+            <LogOut className="w-4 h-4" /> Ganti Akun
+          </motion.button>
+        </aside>
+
+        {/* === KONTEN UTAMA (Adaptif Mobile & Desktop) === */}
+        <div className="lg:pl-64">
+          <div className="max-w-md lg:max-w-5xl mx-auto px-4 lg:px-8 pt-4 lg:pt-7">
+            {/* Header Mobile (< 1024px) */}
+            <motion.header
+              initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="flex lg:hidden items-center justify-between mb-4"
             >
-              {activeTab === 'cockpit' && (
-                <CockpitTab
-                  profile={profile}
-                  onQuickShortcutClick={handleQuickShortcut}
-                  onOpenMenuEditor={() => setShowMenuEditor(true)}
-                />
-              )}
-              {activeTab === 'audit' && <AuditTab profile={profile} />}
-              {activeTab === 'dream' && (
-                <DreamTab
-                  profile={profile}
-                  onAddDreamGoal={store.addDreamGoal}
-                  onTopUpDreamGoal={store.topUpDreamGoal}
-                  onAddDebt={store.addDebtRecord}
-                  onToggleDebt={store.toggleDebtSettled}
-                />
-              )}
-              {activeTab === 'debrief' && (
-                <DebriefTab
-                  profile={profile}
-                  onSetTheme={store.setTheme}
-                  onToggleDarkMode={store.toggleDarkMode}
-                  onLogout={store.logoutProfile}
-                  onUpdateCycle={store.updateCycleSettings}
-                  onRegenerateRecoveryCode={store.regenerateRecoveryCode}
-                  onUpdatePin={store.updateProfilePin}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-xl font-extrabold tracking-tight">Inget Uang!!</h1>
+                  <span
+                    className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900 text-slate-900 ${theme.accentSoft}`}
+                  >
+                    {profile.role === 'worker' ? 'PEKERJA' : 'PELAJAR'}
+                  </span>
+                </div>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Halo, {profile.name}
+                </p>
+              </div>
+
+              <motion.button
+                whileTap={{ scale: 0.94, x: 1, y: 1 }}
+                type="button"
+                onClick={store.logoutProfile}
+                className="text-xs font-extrabold px-3 py-1.5 rounded-xl border-2 border-slate-900 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-[2px_2px_0px_#0f172a]"
+              >
+                Ganti Akun
+              </motion.button>
+            </motion.header>
+
+            {/* Header Desktop (>= 1024px) */}
+            <div className="hidden lg:flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-900/10 dark:border-slate-800">
+              <div>
+                <h2 className="text-2xl font-extrabold tracking-tight">{activeNavMeta.title}</h2>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Halo {profile.name}, pantau kondisi dompetmu secara real-time di sini.
+                </p>
+              </div>
+              <span className="text-xs font-extrabold px-3 py-1.5 rounded-xl border-2 border-slate-900 bg-white dark:bg-slate-900 shadow-[2px_2px_0px_#0f172a]">
+                {profile.transactions.length} Transaksi Tercatat
+              </span>
+            </div>
+
+            {/* Konten Tab Aktif */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+              >
+                {activeTab === 'cockpit' && (
+                  <div className="responsive-tab-host">
+                    <CockpitTab
+                      profile={profile}
+                      onQuickShortcutClick={handleQuickShortcut}
+                      onOpenMenuEditor={() => setShowMenuEditor(true)}
+                    />
+                  </div>
+                )}
+                {activeTab === 'audit' && (
+                  <div className="responsive-tab-host">
+                    <AuditTab profile={profile} />
+                  </div>
+                )}
+                {activeTab === 'dream' && (
+                  <DreamTab
+                    profile={profile}
+                    onAddDreamGoal={store.addDreamGoal}
+                    onTopUpDreamGoal={store.topUpDreamGoal}
+                    onAddDebt={store.addDebtRecord}
+                    onToggleDebt={store.toggleDebtSettled}
+                  />
+                )}
+                {activeTab === 'debrief' && (
+                  <DebriefTab
+                    profile={profile}
+                    onSetTheme={store.setTheme}
+                    onToggleDarkMode={store.toggleDarkMode}
+                    onLogout={store.logoutProfile}
+                    onUpdateCycle={store.updateCycleSettings}
+                    onRegenerateRecoveryCode={store.regenerateRecoveryCode}
+                    onUpdatePin={store.updateProfilePin}
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
 
-        {/* Notifikasi BATAL dari Bawah */}
+        {/* Notifikasi BATAL */}
         <UndoToast
           toast={undoToast}
           onUndo={handleUndo}
           onDismiss={() => setUndoToast((prev) => ({ ...prev, visible: false }))}
         />
 
-        {/* Bottom Navigation dengan Sliding Pill + Spring FAB */}
-        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t-2 border-slate-900">
+        {/* === BOTTOM NAVIGATION KHUSUS MOBILE (< 1024px) === */}
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t-2 border-slate-900">
           <div className="max-w-md mx-auto px-3 py-2 flex items-center justify-between">
             {navItems.slice(0, 2).map((item) => {
               const isActive = activeTab === item.id;
@@ -415,7 +508,7 @@ export default function App() {
           </div>
         </nav>
 
-        {/* Modals dengan AnimatePresence */}
+        {/* Modals */}
         <AnimatePresence>
           {showInputModal && (
             <QuickInputModal
